@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أرشيف الأفلام العربية — إدارة حقوق الاستغلال</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark: #8a6b20;
+    --black: #0a0a0a;
+    --dark: #111318;
+    --card: #181c24;
+    --card2: #1e2330;
+    --border: #2a3040;
+    --text: #e8e0d0;
+    --muted: #7a8090;
+    --active: #2ecc71;
+    --expired: #e74c3c;
+    --color-tag: #3498db;
+    --bw-tag: #95a5a6;
+    --own-tag: #9b59b6;
+    --shadow: 0 8px 40px rgba(0,0,0,0.7);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(201,168,76,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(201,168,76,0.04) 0%, transparent 50%);
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text { font-family: 'Tajawal', sans-serif; font-weight: 900; font-size: 1.2rem; }
+  .logo-text span { color: var(--gold); }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    background: none; border: none; color: var(--muted);
+    font-family: 'Cairo', sans-serif; font-size: 0.9rem;
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  nav button:hover, nav button.active {
+    color: var(--gold); background: rgba(201,168,76,0.1);
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center top, rgba(201,168,76,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    padding: 6px 16px; border-radius: 50px;
+    font-size: 0.8rem; font-weight: 600;
+    margin-bottom: 1.5rem;
+    letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff 30%, var(--gold) 70%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto 2rem; }
+  .hero-stats {
+    display: flex; justify-content: center; gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 2rem; font-weight: 900; color: var(--gold);
+    font-family: 'Tajawal', sans-serif;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); }
+
+  /* ===== MAIN LAYOUT ===== */
+  main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+  /* ===== SECTIONS ===== */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ===== ADD FILM FORM ===== */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .form-card h2 {
+    font-size: 1.4rem; font-weight: 700; color: var(--gold);
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 0.82rem; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+  input, select, textarea {
+    background: var(--dark);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+  }
+  select option { background: var(--dark); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 10px;
+    font-family: 'Cairo', sans-serif; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #000;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(201,168,76,0.35); }
+  .btn-danger { background: rgba(231,76,60,0.15); color: var(--expired); border: 1px solid rgba(231,76,60,0.3); }
+  .btn-danger:hover { background: rgba(231,76,60,0.25); }
+  .btn-ghost { background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+  .form-actions { margin-top: 1.5rem; display: flex; gap: 1rem; }
+
+  /* ===== SEARCH & FILTER ===== */
+  .toolbar {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    align-items: center; margin-bottom: 1.5rem;
+  }
+  .search-box {
+    flex: 1; min-width: 250px;
+    position: relative;
+  }
+  .search-box input {
+    padding-right: 42px;
+  }
+  .search-icon {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted); pointer-events: none; font-size: 16px;
+  }
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 7px 14px; border-radius: 50px;
+    font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted);
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--gold); color: var(--gold); }
+  .chip.on { background: var(--gold); color: #000; border-color: var(--gold); }
+  .chip.active-filter { background: rgba(46,204,113,0.15); color: var(--active); border-color: var(--active); }
+  .chip.expired-filter { background: rgba(231,76,60,0.12); color: var(--expired); border-color: var(--expired); }
+  .chip.color-filter { background: rgba(52,152,219,0.12); color: var(--color-tag); border-color: var(--color-tag); }
+  .chip.bw-filter { background: rgba(149,165,166,0.12); color: var(--bw-tag); border-color: var(--bw-tag); }
+  .chip.own-filter { background: rgba(155,89,182,0.12); color: var(--own-tag); border-color: var(--own-tag); }
+
+  /* ===== FILMS GRID ===== */
+  .films-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+  .film-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    position: relative;
+  }
+  .film-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    border-color: rgba(201,168,76,0.3);
+  }
+  .film-card.expired { border-color: rgba(231,76,60,0.25); }
+  .film-card.expired:hover { border-color: rgba(231,76,60,0.5); }
+  .film-top {
+    background: linear-gradient(135deg, var(--card2), var(--dark));
+    padding: 1.5rem;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    position: relative;
+  }
+  .film-year {
+    font-size: 0.75rem; color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    padding: 3px 10px; border-radius: 50px;
+  }
+  .status-badge {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: 50px;
+    font-size: 0.78rem; font-weight: 700;
+  }
+  .status-badge.active {
+    background: rgba(46,204,113,0.15); color: var(--active);
+    border: 1px solid rgba(46,204,113,0.3);
+  }
+  .status-badge.expired {
+    background: rgba(231,76,60,0.12); color: var(--expired);
+    border: 1px solid rgba(231,76,60,0.25);
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2s infinite;
+  }
+  .status-badge.expired .status-dot { animation: none; }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  .film-body { padding: 1.4rem; }
+  .film-title {
+    font-size: 1.2rem; font-weight: 900;
+    font-family: 'Tajawal', sans-serif;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .film-meta { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+  .meta-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.83rem; color: var(--muted);
+  }
+  .meta-icon { font-size: 12px; width: 16px; text-align: center; }
+  .meta-val { color: var(--text); }
+  .film-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.2rem; }
+  .tag {
+    padding: 3px 10px; border-radius: 50px;
+    font-size: 0.75rem; font-weight: 600;
+  }
+  .tag-color { background: rgba(52,152,219,0.15); color: var(--color-tag); }
+  .tag-bw { background: rgba(149,165,166,0.15); color: var(--bw-tag); }
+  .tag-own { background: rgba(155,89,182,0.15); color: var(--own-tag); }
+  .rights-bar {
+    background: var(--dark);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 1rem;
+  }
+  .rights-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-track {
+    height: 6px; background: rgba(255,255,255,0.07);
+    border-radius: 50px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 50px;
+    transition: width 0.6s ease;
+  }
+  .progress-fill.active { background: linear-gradient(90deg, var(--gold-dark), var(--gold)); }
+  .progress-fill.expired { background: var(--expired); width: 100% !important; }
+  .remaining-days {
+    font-size: 0.78rem; margin-top: 5px;
+    text-align: left;
+  }
+  .remaining-days.active { color: var(--gold); }
+  .remaining-days.expired { color: var(--expired); }
+  .card-actions { display: flex; gap: 8px; }
+  .card-actions button {
+    flex: 1; padding: 9px; border-radius: 8px;
+    font-family: 'Cairo', sans-serif; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border);
+    background: transparent; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .card-actions button:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+  .card-actions .del-btn:hover { border-color: var(--expired); color: var(--expired); background: rgba(231,76,60,0.08); }
+  .empty-state {
+    text-align: center; padding: 4rem 2rem;
+    color: var(--muted); grid-column: 1 / -1;
+  }
+  .empty-state .empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.3; }
+  .empty-state p { font-size: 1.1rem; }
+
+  /* ===== REPORT SECTION ===== */
+  .report-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 2rem; flex-wrap: gap;
+  }
+  .report-header h2 { font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+  .report-cards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem; margin-bottom: 2.5rem;
+  }
+  .rcard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+    text-align: center;
+  }
+  .rcard .rnum {
+    font-size: 2.5rem; font-weight: 900;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .rcard .rlabel { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  .rcard.total .rnum { color: var(--gold); }
+  .rcard.active .rnum { color: var(--active); }
+  .rcard.expired .rnum { color: var(--expired); }
+  .rcard.color .rnum { color: var(--color-tag); }
+  .rcard.bw .rnum { color: var(--bw-tag); }
+  .rcard.own .rnum { color: var(--own-tag); }
+  .report-table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .report-table-title {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700; font-size: 1rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 10px 14px; text-align: right;
+    font-size: 0.78rem; color: var(--muted); font-weight: 600;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px; text-align: right;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .tbl-status {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 50px;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .tbl-status.active { background: rgba(46,204,113,0.12); color: var(--active); }
+  .tbl-status.expired { background: rgba(231,76,60,0.12); color: var(--expired); }
+  .print-btn {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #000; padding: 10px 20px; border: none; border-radius: 8px;
+    font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  /* ===== MODAL ===== */
+  .overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 2rem;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%; max-width: 700px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+  }
+  .modal h3 { color: var(--gold); font-size: 1.3rem; margin-bottom: 1.5rem; }
+  .modal-close {
+    float: left; background: none; border: none; color: var(--muted);
+    font-size: 1.3rem; cursor: pointer; line-height: 1;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--gold); color: #000;
+    padding: 12px 24px; border-radius: 50px;
+    font-weight: 700; font-size: 0.9rem;
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999; pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== SEARCH PAGE ===== */
+  .search-results { margin-top: 1.5rem; }
+  .search-hero {
+    text-align: center; padding: 3rem 2rem 2rem;
+  }
+  .search-hero h2 {
+    font-size: 1.8rem; font-weight: 900;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+  .big-search {
+    max-width: 600px; margin: 0 auto;
+    position: relative;
+  }
+  .big-search input {
+    font-size: 1.1rem; padding: 16px 50px 16px 16px;
+    border-radius: 14px;
+  }
+  .search-type-tabs {
+    display: flex; gap: 8px; justify-content: center;
+    margin-top: 1rem; flex-wrap: wrap;
+  }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 1.8rem; }
+    .hero-stats { gap: 1.5rem; }
+    .films-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    nav { display: none; }
+    main { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🎬</div>
+      <div class="logo-text">أرشيف <span>الأفلام</span> العربية</div>
+    </div>
+    <nav>
+      <button class="active" onclick="showSection('home')">الرئيسية</button>
+      <button onclick="showSection('add')">إضافة فيلم</button>
+      <button onclick="showSection('films')">الأفلام</button>
+      <button onclick="showSection('search')">بحث</button>
+      <button onclick="showSection('report')">تقارير</button>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO HOME -->
+<section id="home" class="section active">
+  <div class="hero">
+    <div class="hero-badge">🎞️ نظام إدارة الحقوق</div>
+    <h1>أرشيف الأفلام العربية</h1>
+    <p>إدارة متكاملة لبيانات الأفلام وحقوق الاستغلال والملكية الفكرية</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num" id="s-total">0</div>
+        <div class="stat-label">إجمالي الأفلام</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="s-active">0</div>
+        <div class="stat-label">أعمال سارية</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="s-expired">0</div>
+        <div class="stat-label">منتهية الحق</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="s-own">0</div>
+        <div class="stat-label">ملكية فكرية</div>
+      </div>
+    </div>
+  </div>
+  <main>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showSection('add')">➕ إضافة فيلم جديد</button>
+      <button class="btn btn-ghost" onclick="showSection('films')">🎬 عرض الأفلام</button>
+      <button class="btn btn-ghost" onclick="showSection('report')">📊 التقارير</button>
+    </div>
+    <!-- Quick overview of latest films -->
+    <div id="home-films" style="margin-top:2rem;"></div>
+  </main>
+</section>
+
+<!-- ADD FILM -->
+<section id="add" class="section">
+  <main>
+    <div class="form-card">
+      <h2>🎬 إضافة فيلم جديد</h2>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>اسم الفيلم *</label>
+          <input type="text" id="f-title" placeholder="أدخل اسم الفيلم...">
+        </div>
+        <div class="form-group">
+          <label>المخرج *</label>
+          <input type="text" id="f-director" placeholder="اسم المخرج">
+        </div>
+        <div class="form-group">
+          <label>الأبطال الرئيسيون *</label>
+          <input type="text" id="f-cast" placeholder="مثال: فريد شوقي، سعاد حسني">
+        </div>
+        <div class="form-group">
+          <label>سنة الإنتاج</label>
+          <input type="number" id="f-year" placeholder="مثال: 1985" min="1900" max="2100">
+        </div>
+        <div class="form-group">
+          <label>نوع الفيلم</label>
+          <select id="f-type">
+            <option value="">-- اختر --</option>
+            <option value="color">ألوان</option>
+            <option value="bw">أبيض وأسود</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الملكية الفكرية</label>
+          <select id="f-own">
+            <option value="">غير محدد</option>
+            <option value="owned">مملوك</option>
+            <option value="licensed">مرخص</option>
+            <option value="public">ملك عام</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>بداية حق الاستغلال *</label>
+          <input type="date" id="f-start">
+        </div>
+        <div class="form-group">
+          <label>نهاية حق الاستغلال *</label>
+          <input type="date" id="f-end">
+        </div>
+        <div class="form-group full">
+          <label>ملاحظات</label>
+          <textarea id="f-notes" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="addFilm()">💾 حفظ الفيلم</button>
+        <button class="btn btn-ghost" onclick="clearForm()">🔄 مسح البيانات</button>
+      </div>
+    </div>
+    <!-- Import/Export -->
+    <div class="form-card">
+      <h2>📁 استيراد / تصدير البيانات</h2>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="exportData()">⬇️ تصدير JSON</button>
+        <label class="btn btn-ghost" style="cursor:pointer;">
+          ⬆️ استيراد JSON
+          <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+        </label>
+        <button class="btn btn-ghost" onclick="loadSampleData()">📋 تحميل بيانات تجريبية</button>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- FILMS LIST -->
+<section id="films" class="section">
+  <main>
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="films-search" placeholder="بحث في الأفلام..." oninput="renderFilms()">
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="filter-chips">
+        <span class="chip on" data-filter="all" onclick="setFilter('all',this)">الكل</span>
+        <span class="chip active-filter" data-filter="active" onclick="setFilter('active',this)">✅ ساري</span>
+        <span class="chip expired-filter" data-filter="expired" onclick="setFilter('expired',this)">❌ منتهي</span>
+        <span class="chip color-filter" data-filter="color" onclick="setFilter('color',this)">🎨 ألوان</span>
+        <span class="chip bw-filter" data-filter="bw" onclick="setFilter('bw',this)">⬛ أبيض وأسود</span>
+        <span class="chip own-filter" data-filter="owned" onclick="setFilter('owned',this)">📜 ملكية</span>
+      </div>
+    </div>
+    <div class="films-grid" id="films-grid"></div>
+  </main>
+</section>
+
+<!-- SEARCH -->
+<section id="search" class="section">
+  <div class="search-hero">
+    <h2>🔍 البحث المتقدم</h2>
+    <div class="big-search">
+      <input type="text" id="adv-search" placeholder="ابحث باسم البطل أو المخرج أو الفيلم..." oninput="renderAdvSearch()" style="">
+      <span class="search-icon" style="font-size:20px;">🔍</span>
+    </div>
+    <div class="search-type-tabs">
+      <span class="chip on" data-stype="all" onclick="setSType('all',this)">الكل</span>
+      <span class="chip" data-stype="actor" onclick="setSType('actor',this)">🎭 البطل</span>
+      <span class="chip" data-stype="director" onclick="setSType('director',this)">🎬 المخرج</span>
+      <span class="chip" data-stype="title" onclick="setSType('title',this)">🎞️ الفيلم</span>
+    </div>
+  </div>
+  <main>
+    <div class="films-grid" id="search-results"></div>
+  </main>
+</section>
+
+<!-- REPORT -->
+<section id="report" class="section">
+  <main>
+    <div class="report-header">
+      <h2>📊 تقرير الحقوق</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="print-btn" onclick="printReport()">🖨️ طباعة التقرير</button>
+        <button class="btn btn-ghost" onclick="exportCSV()">📄 تصدير CSV</button>
+      </div>
+    </div>
+
+    <div class="report-cards" id="report-cards"></div>
+
+    <!-- Active films table -->
+    <div class="report-table-wrap">
+      <div class="report-table-title">
+        <span>✅ الأعمال السارية</span>
+        <span id="active-count-label" style="color:var(--active);font-size:0.85rem;"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="active-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم الفيلم</th>
+              <th>المخرج</th>
+              <th>الأبطال</th>
+              <th>النوع</th>
+              <th>بداية الحق</th>
+              <th>نهاية الحق</th>
+              <th>الأيام المتبقية</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="active-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Expired films table -->
+    <div class="report-table-wrap">
+      <div class="report-table-title">
+        <span>❌ الأعمال المنتهية</span>
+        <span id="expired-count-label" style="color:var(--expired);font-size:0.85rem;"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="expired-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم الفيلم</th>
+              <th>المخرج</th>
+              <th>الأبطال</th>
+              <th>النوع</th>
+              <th>بداية الحق</th>
+              <th>نهاية الحق</th>
+              <th>انتهى منذ</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="expired-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="edit-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>✏️ تعديل بيانات الفيلم</h3>
+    <div class="form-grid">
+      <input type="hidden" id="e-id">
+      <div class="form-group full">
+        <label>اسم الفيلم</label>
+        <input type="text" id="e-title">
+      </div>
+      <div class="form-group">
+        <label>المخرج</label>
+        <input type="text" id="e-director">
+      </div>
+      <div class="form-group">
+        <label>الأبطال</label>
+        <input type="text" id="e-cast">
+      </div>
+      <div class="form-group">
+        <label>سنة الإنتاج</label>
+        <input type="number" id="e-year">
+      </div>
+      <div class="form-group">
+        <label>نوع الفيلم</label>
+        <select id="e-type">
+          <option value="">-- اختر --</option>
+          <option value="color">ألوان</option>
+          <option value="bw">أبيض وأسود</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>الملكية الفكرية</label>
+        <select id="e-own">
+          <option value="">غير محدد</option>
+          <option value="owned">مملوك</option>
+          <option value="licensed">مرخص</option>
+          <option value="public">ملك عام</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>بداية حق الاستغلال</label>
+        <input type="date" id="e-start">
+      </div>
+      <div class="form-group">
+        <label>نهاية حق الاستغلال</label>
+        <input type="date" id="e-end">
+      </div>
+      <div class="form-group full">
+        <label>ملاحظات</label>
+        <textarea id="e-notes" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveEdit()">💾 حفظ التعديلات</button>
+      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">تم الحفظ بنجاح ✓</div>
+
+<script>
+// ===== DATA =====
+let films = JSON.parse(localStorage.getItem('arabic-films') || '[]');
+let currentFilter = 'all';
+let currentSType = 'all';
+
+function save() {
+  localStorage.setItem('arabic-films', JSON.stringify(films));
+  updateStats();
+}
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function isActive(film) {
+  if (!film.endDate) return null;
+  return new Date(film.endDate) >= new Date(today());
+}
+
+function daysRemaining(endDate) {
+  const diff = new Date(endDate) - new Date(today());
+  return Math.ceil(diff / 86400000);
+}
+
+function progressPercent(startDate, endDate) {
+  const start = new Date(startDate).getTime();
+  const end = new Date(endDate).getTime();
+  const now = new Date().getTime();
+  if (now >= end) return 100;
+  if (now <= start) return 0;
+  return Math.round(((now - start) / (end - start)) * 100);
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function typeLabel(t) {
+  if (t === 'color') return '<span class="tag tag-color">🎨 ألوان</span>';
+  if (t === 'bw') return '<span class="tag tag-bw">⬛ أ&ب</span>';
+  return '';
+}
+
+function ownLabel(o) {
+  if (o === 'owned') return '<span class="tag tag-own">📜 مملوك</span>';
+  if (o === 'licensed') return '<span class="tag tag-own">🔑 مرخص</span>';
+  if (o === 'public') return '<span class="tag tag-own" style="background:rgba(46,204,113,.15);color:var(--active);">🌐 ملك عام</span>';
+  return '';
+}
+
+// ===== ADD =====
+function addFilm() {
+  const title = document.getElementById('f-title').value.trim();
+  const director = document.getElementById('f-director').value.trim();
+  const cast = document.getElementById('f-cast').value.trim();
+  const year = document.getElementById('f-year').value;
+  const type = document.getElementById('f-type').value;
+  const own = document.getElementById('f-own').value;
+  const startDate = document.getElementById('f-start').value;
+  const endDate = document.getElementById('f-end').value;
+  const notes = document.getElementById('f-notes').value.trim();
+
+  if (!title || !director || !startDate || !endDate) {
+    showToast('⚠️ الرجاء إدخال الحقول الإلزامية', '#e74c3c');
+    return;
+  }
+  if (new Date(endDate) <= new Date(startDate)) {
+    showToast('⚠️ تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية', '#e74c3c');
+    return;
+  }
+
+  const film = {
+    id: Date.now(),
+    title, director, cast, year, type, own,
+    startDate, endDate, notes,
+    addedAt: today()
+  };
+  films.unshift(film);
+  save();
+  clearForm();
+  showToast('✅ تم إضافة الفيلم بنجاح');
+  showSection('films');
+}
+
+function clearForm() {
+  ['f-title','f-director','f-cast','f-year','f-notes'].forEach(id => document.getElementById(id).value = '');
+  ['f-type','f-own'].forEach(id => document.getElementById(id).value = '');
+  ['f-start','f-end'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ===== RENDER FILMS =====
+function renderFilms() {
+  const grid = document.getElementById('films-grid');
+  const q = document.getElementById('films-search').value.toLowerCase();
+  let list = films;
+
+  if (q) {
+    list = list.filter(f =>
+      f.title.toLowerCase().includes(q) ||
+      f.director.toLowerCase().includes(q) ||
+      f.cast.toLowerCase().includes(q)
+    );
+  }
+  if (currentFilter === 'active') list = list.filter(f => isActive(f));
+  else if (currentFilter === 'expired') list = list.filter(f => f.endDate && !isActive(f));
+  else if (currentFilter === 'color') list = list.filter(f => f.type === 'color');
+  else if (currentFilter === 'bw') list = list.filter(f => f.type === 'bw');
+  else if (currentFilter === 'owned') list = list.filter(f => f.own);
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🎞️</div><p>لا توجد أفلام مطابقة</p></div>';
+    return;
+  }
+  grid.innerHTML = list.map(filmCard).join('');
+}
+
+function filmCard(f) {
+  const active = isActive(f);
+  const days = f.endDate ? daysRemaining(f.endDate) : null;
+  const pct = f.startDate && f.endDate ? progressPercent(f.startDate, f.endDate) : 0;
+  const statusBadge = active === null ? '' :
+    active
+      ? `<span class="status-badge active"><span class="status-dot"></span>ساري</span>`
+      : `<span class="status-badge expired"><span class="status-dot"></span>منتهي</span>`;
+
+  let daysHtml = '';
+  if (f.endDate) {
+    if (active) {
+      daysHtml = `<div class="remaining-days active">متبقي ${days} يوم</div>`;
+    } else {
+      daysHtml = `<div class="remaining-days expired">انتهى منذ ${Math.abs(days)} يوم</div>`;
+    }
+  }
+
+  return `
+  <div class="film-card ${active === false ? 'expired' : ''}">
+    <div class="film-top">
+      <div class="film-year">${f.year || '—'}</div>
+      ${statusBadge}
+    </div>
+    <div class="film-body">
+      <div class="film-title">${f.title}</div>
+      <div class="film-meta">
+        <div class="meta-row"><span class="meta-icon">🎬</span><span style="color:var(--muted);">المخرج:</span>&nbsp;<span class="meta-val">${f.director}</span></div>
+        <div class="meta-row"><span class="meta-icon">🎭</span><span style="color:var(--muted);">الأبطال:</span>&nbsp;<span class="meta-val">${f.cast || '—'}</span></div>
+        <div class="meta-row"><span class="meta-icon">📅</span><span style="color:var(--muted);">البداية:</span>&nbsp;<span class="meta-val">${formatDate(f.startDate)}</span></div>
+        <div class="meta-row"><span class="meta-icon">⏰</span><span style="color:var(--muted);">الانتهاء:</span>&nbsp;<span class="meta-val">${formatDate(f.endDate)}</span></div>
+      </div>
+      <div class="film-tags">
+        ${typeLabel(f.type)}
+        ${ownLabel(f.own)}
+      </div>
+      ${f.endDate ? `
+      <div class="rights-bar">
+        <div class="rights-label">
+          <span>حق الاستغلال</span>
+          <span>${pct}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${active ? 'active' : 'expired'}" style="width:${Math.min(pct,100)}%"></div>
+        </div>
+        ${daysHtml}
+      </div>` : ''}
+      ${f.notes ? `<div style="font-size:.8rem;color:var(--muted);margin-bottom:.8rem;font-style:italic;">${f.notes}</div>` : ''}
+      <div class="card-actions">
+        <button onclick="openEdit(${f.id})">✏️ تعديل</button>
+        <button class="del-btn" onclick="deleteFilm(${f.id})">🗑️ حذف</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ===== FILTER =====
+function setFilter(val, el) {
+  currentFilter = val;
+  document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderFilms();
+}
+
+// ===== SEARCH =====
+function setSType(val, el) {
+  currentSType = val;
+  document.querySelectorAll('.search-type-tabs .chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderAdvSearch();
+}
+
+function renderAdvSearch() {
+  const q = document.getElementById('adv-search').value.trim().toLowerCase();
+  const grid = document.getElementById('search-results');
+  if (!q) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>اكتب للبحث عن فيلم أو بطل أو مخرج</p></div>'; return; }
+  let list = films.filter(f => {
+    if (currentSType === 'actor') return f.cast.toLowerCase().includes(q);
+    if (currentSType === 'director') return f.director.toLowerCase().includes(q);
+    if (currentSType === 'title') return f.title.toLowerCase().includes(q);
+    return (f.title + f.director + f.cast).toLowerCase().includes(q);
+  });
+  if (!list.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">😔</div><p>لا توجد نتائج مطابقة</p></div>'; return; }
+  grid.innerHTML = list.map(filmCard).join('');
+}
+
+// ===== DELETE =====
+function deleteFilm(id) {
+  if (!confirm('هل تريد حذف هذا الفيلم؟')) return;
+  films = films.filter(f => f.id !== id);
+  save(); renderFilms(); renderAdvSearch(); renderReport();
+  showToast('🗑️ تم حذف الفيلم');
+}
+
+// ===== EDIT =====
+function openEdit(id) {
+  const f = films.find(x => x.id === id);
+  if (!f) return;
+  document.getElementById('e-id').value = id;
+  document.getElementById('e-title').value = f.title;
+  document.getElementById('e-director').value = f.director;
+  document.getElementById('e-cast').value = f.cast || '';
+  document.getElementById('e-year').value = f.year || '';
+  document.getElementById('e-type').value = f.type || '';
+  document.getElementById('e-own').value = f.own || '';
+  document.getElementById('e-start').value = f.startDate || '';
+  document.getElementById('e-end').value = f.endDate || '';
+  document.getElementById('e-notes').value = f.notes || '';
+  document.getElementById('edit-overlay').classList.add('open');
+}
+
+function saveEdit() {
+  const id = parseInt(document.getElementById('e-id').value);
+  const idx = films.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  films[idx] = {
+    ...films[idx],
+    title: document.getElementById('e-title').value.trim(),
+    director: document.getElementById('e-director').value.trim(),
+    cast: document.getElementById('e-cast').value.trim(),
+    year: document.getElementById('e-year').value,
+    type: document.getElementById('e-type').value,
+    own: document.getElementById('e-own').value,
+    startDate: document.getElementById('e-start').value,
+    endDate: document.getElementById('e-end').value,
+    notes: document.getElementById('e-notes').value.trim()
+  };
+  save(); closeModal(); renderFilms(); renderAdvSearch(); renderReport();
+  showToast('✅ تم حفظ التعديلات');
+}
+
+function closeModal() {
+  document.getElementById('edit-overlay').classList.remove('open');
+}
+
+// ===== REPORT =====
+function renderReport() {
+  const active = films.filter(f => isActive(f));
+  const expired = films.filter(f => f.endDate && !isActive(f));
+  const colorF = films.filter(f => f.type === 'color');
+  const bwF = films.filter(f => f.type === 'bw');
+  const ownF = films.filter(f => f.own);
+
+  document.getElementById('report-cards').innerHTML = `
+    <div class="rcard total"><div class="rnum">${films.length}</div><div class="rlabel">إجمالي الأفلام</div></div>
+    <div class="rcard active"><div class="rnum">${active.length}</div><div class="rlabel">أعمال سارية</div></div>
+    <div class="rcard expired"><div class="rnum">${expired.length}</div><div class="rlabel">أعمال منتهية</div></div>
+    <div class="rcard color"><div class="rnum">${colorF.length}</div><div class="rlabel">أفلام ألوان</div></div>
+    <div class="rcard bw"><div class="rnum">${bwF.length}</div><div class="rlabel">أفلام أبيض وأسود</div></div>
+    <div class="rcard own"><div class="rnum">${ownF.length}</div><div class="rlabel">ذات ملكية فكرية</div></div>
+  `;
+
+  document.getElementById('active-count-label').textContent = `${active.length} فيلم`;
+  document.getElementById('expired-count-label').textContent = `${expired.length} فيلم`;
+
+  const ownText = { owned: 'مملوك', licensed: 'مرخص', public: 'ملك عام', '': '—' };
+  const typeText = { color: 'ألوان', bw: 'أبيض وأسود', '': '—' };
+
+  document.getElementById('active-tbody').innerHTML = active.length
+    ? active.map((f,i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${f.title}</strong></td>
+        <td>${f.director}</td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.cast||'—'}</td>
+        <td>${typeText[f.type||'']}</td>
+        <td>${formatDate(f.startDate)}</td>
+        <td>${formatDate(f.endDate)}</td>
+        <td style="color:var(--gold);font-weight:700;">${daysRemaining(f.endDate)} يوم</td>
+        <td><span class="tbl-status active">● ساري</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem;">لا توجد أعمال سارية</td></tr>';
+
+  document.getElementById('expired-tbody').innerHTML = expired.length
+    ? expired.map((f,i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${f.title}</strong></td>
+        <td>${f.director}</td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.cast||'—'}</td>
+        <td>${typeText[f.type||'']}</td>
+        <td>${formatDate(f.startDate)}</td>
+        <td>${formatDate(f.endDate)}</td>
+        <td style="color:var(--expired);font-weight:700;">منذ ${Math.abs(daysRemaining(f.endDate))} يوم</td>
+        <td><span class="tbl-status expired">● منتهي</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem;">لا توجد أعمال منتهية</td></tr>';
+}
+
+// ===== STATS =====
+function updateStats() {
+  document.getElementById('s-total').textContent = films.length;
+  document.getElementById('s-active').textContent = films.filter(f => isActive(f)).length;
+  document.getElementById('s-expired').textContent = films.filter(f => f.endDate && !isActive(f)).length;
+  document.getElementById('s-own').textContent = films.filter(f => f.own).length;
+  renderHomeFilms();
+}
+
+function renderHomeFilms() {
+  const div = document.getElementById('home-films');
+  const recent = films.slice(0,4);
+  if (!recent.length) { div.innerHTML = ''; return; }
+  div.innerHTML = `<h3 style="text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:1rem;letter-spacing:1px;">آخر الأفلام المضافة</h3>
+    <div class="films-grid">${recent.map(filmCard).join('')}</div>`;
+}
+
+// ===== SECTION NAV =====
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const map = { home:0, add:1, films:2, search:3, report:4 };
+  const btns = document.querySelectorAll('nav button');
+  if (btns[map[id]]) btns[map[id]].classList.add('active');
+  if (id === 'films') renderFilms();
+  if (id === 'report') renderReport();
+  if (id === 'search') renderAdvSearch();
+  window.scrollTo(0,0);
+}
+
+// ===== TOAST =====
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color || 'var(--gold)';
+  t.style.color = color ? '#fff' : '#000';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData() {
+  const blob = new Blob([JSON.stringify(films, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'arabic-films.json'; a.click();
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (Array.isArray(data)) {
+        films = [...data, ...films];
+        save(); renderFilms(); showToast(`✅ تم استيراد ${data.length} فيلم`);
+      }
+    } catch { showToast('⚠️ ملف غير صالح', '#e74c3c'); }
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV() {
+  const header = 'الاسم,المخرج,الأبطال,السنة,النوع,الملكية,البداية,الانتهاء,الحالة\n';
+  const rows = films.map(f => [
+    f.title, f.director, f.cast, f.year,
+    f.type === 'color' ? 'ألوان' : f.type === 'bw' ? 'أبيض وأسود' : '',
+    f.own, f.startDate, f.endDate,
+    isActive(f) ? 'ساري' : 'منتهي'
+  ].map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(','));
+  const csv = '\uFEFF' + header + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'arabic-films-report.csv'; a.click();
+}
+
+function printReport() {
+  window.print();
+}
+
+// ===== SAMPLE DATA =====
+function loadSampleData() {
+  const samples = [
+    { id: 1, title: 'العار', director: 'علي بدرخان', cast: 'نور الشريف، سهير رمزي، محمود ياسين', year: '1982', type: 'color', own: 'owned', startDate: '2010-01-01', endDate: '2027-12-31', notes: 'فيلم اجتماعي شهير' },
+    { id: 2, title: 'باب الحديد', director: 'يوسف شاهين', cast: 'يوسف شاهين، هند رستم، فريد شوقي', year: '1958', type: 'bw', own: 'owned', startDate: '2000-01-01', endDate: '2023-06-30', notes: '' },
+    { id: 3, title: 'إسكندرية ليه', director: 'يوسف شاهين', cast: 'محسن محيي الدين', year: '1978', type: 'color', own: 'licensed', startDate: '2015-03-01', endDate: '2028-03-01', notes: 'من روائع شاهين' },
+    { id: 4, title: 'الأرض', director: 'يوسف شاهين', cast: 'محمود المليجي، عزيزة حلمي', year: '1970', type: 'color', own: 'public', startDate: '2005-06-01', endDate: '2024-06-01', notes: 'عن رواية عبد الرحمن الشرقاوي' },
+    { id: 5, title: 'لا وقت للحب', director: 'صلاح أبو سيف', cast: 'فاتن حمامة، عمر الشريف', year: '1963', type: 'bw', own: 'owned', startDate: '2018-01-01', endDate: '2030-12-31', notes: '' },
+    { id: 6, title: 'المومياء', director: 'شادي عبد السلام', cast: 'أحمد مرعي', year: '1969', type: 'bw', own: 'licensed', startDate: '2012-09-01', endDate: '2026-09-01', notes: 'تحفة السينما المصرية' },
+  ];
+  films = [...samples, ...films.filter(f => !samples.find(s => s.id === f.id))];
+  save(); showToast('✅ تم تحميل البيانات التجريبية');
+}
+
+// ===== MODAL CLOSE ON OVERLAY CLICK =====
+document.getElementById('edit-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ===== INIT =====
+updateStats();
+</script>
+</body>
+</html>
